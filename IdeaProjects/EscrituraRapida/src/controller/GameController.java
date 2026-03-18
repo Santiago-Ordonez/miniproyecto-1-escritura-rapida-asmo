@@ -14,6 +14,9 @@ import model.time.TimeManager;
 
 import java.util.Random;
 
+/**
+ * Controller for the game UI, handling user input, word verification, timer updates, error counting, and sound feedback using FXML bindings.
+ */
 public class GameController {
 	@FXML private Label levelLabel;
 	@FXML private Label timeLabel;
@@ -31,16 +34,22 @@ public class GameController {
 	
 	private int timeRemaining;
 	private String currentWord;
+	private boolean activeGame=true;
 	
 	private final Random random = new Random();
 	
 	private final String[] congrats = {"Correcto", "Bien hecho", "Perfecto", "Excelente", "Aprobado"};
-	
+
+	/**
+	 * Initializes the main.controller after FXML loading, setting up UI elements like focus behavior, and event bindings.
+	 */
 	@FXML
 	public void initialize(){
 		game = new Game();
 		words = new Words();
 		timeManager = new TimeManager();
+
+		entry.setFocusTraversable(false);
 		
 		getWord();
 		setTime();
@@ -51,15 +60,22 @@ public class GameController {
 		
 		levelLabel.setText("Nivel: 1");
 	}
-	
+
+	/**
+	 * Verifies the user's input against the target word, updates game state (score, errors), plays sound feedback, and handles game logic.
+	 */
 	@FXML
 	private void handleVerify(){
+		if(!activeGame){
+			return;
+		}
 		String entered = entry.getText();
 		
 		if(entered.equals(currentWord)){
 			game.nextLevel();
 			
 			if(game.getLevel() >= words.totalLevels()){
+				SoundManager.play("win");
 				resultLabel.setText("¡¡GANASTE!!\nErrorres: "+game.getFails());
 				
 				entry.setDisable(true);
@@ -67,6 +83,7 @@ public class GameController {
 				restartButton.setDisable(false);
 				timeline.stop();
 			}else{
+				SoundManager.play("correct");
 				levelLabel.setText("Nivel: "+(game.getLevel()+1));
 				
 				resultLabel.setText(congrats[random.nextInt(congrats.length)]);
@@ -76,21 +93,30 @@ public class GameController {
 				getWord();
 			}
 		}else if(entered.equals("")){
+			SoundManager.play("incorrect");
 			resultLabel.setText("No sé ingresó nada");
 			entry.clear();
 			game.addFail();
 		}else{
+			SoundManager.play("incorrect");
 			resultLabel.setText("Incorrecto");
 			entry.clear();
 			game.addFail();
 		}
 	}
-	
+
+	/**
+	 * Restarts the game, resetting timer, score, fails, and UI elements, and plays restart sound.
+	 */
 	@FXML
 	private void handleRestart(){
+		SoundManager.play("restart");
+		activeGame=true;
 		entry.clear();
 		game.restart();
 		timeManager.restart();
+
+		levelLabel.setText("Nivel: 1");
 		
 		getWord();
 		resultLabel.setText("");
@@ -116,9 +142,8 @@ public class GameController {
 	private void playTimer(){
 		timeline = new Timeline(
 			new KeyFrame(Duration.seconds(1), e ->{
-				timeRemaining--;
-				
 				timeLabel.setText("Tiempo: "+ timeRemaining);
+				timeRemaining--;
 				
 				if(timeRemaining <= 0){
 					String entered = entry.getText();
@@ -127,6 +152,7 @@ public class GameController {
 						game.nextLevel();
 						
 						if(game.getLevel() >= words.totalLevels()){
+							SoundManager.play("win");
 							resultLabel.setText("¡¡GANASTE!!\nErrores: "+game.getFails());
 							entry.setDisable(true);
 							verifyButton.setDisable(true);
@@ -134,6 +160,7 @@ public class GameController {
 							
 							timeline.stop();
 						}else{
+							SoundManager.play("correct");
 							entry.clear();
 							resultLabel.setText(congrats[random.nextInt(congrats.length)]);
 							
@@ -143,7 +170,10 @@ public class GameController {
 							levelLabel.setText("Nivel: "+(game.getLevel()+1));
 						}
 					}else{
+						SoundManager.play("lose");
 						game.addFail();
+
+						activeGame=false;
 						
 						resultLabel.setText("Perdiste\nErrores: "+game.getFails());
 						

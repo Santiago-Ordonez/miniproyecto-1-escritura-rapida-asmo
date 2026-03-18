@@ -1,0 +1,1 @@
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"controller"},{"l":"main"},{"l":"model.game"},{"l":"model.time"},{"l":"model.words"},{"l":"view"}];updateSearchResults();

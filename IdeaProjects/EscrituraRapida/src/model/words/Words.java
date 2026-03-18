@@ -2,6 +2,9 @@ package model.words;
 
 import java.util.Random;
 
+/**
+ * Class implementing IWords for managing word generation, selection and verification.
+ */
 public class Words implements IWords{
 	private final Random random = new Random();
 	
@@ -52,7 +55,12 @@ public class Words implements IWords{
             {"play", "game", "win", "fail"},
             {"end", "max", "min", "try"}
     };
-    
+
+	/**
+	 * Generates and return a random word for the game
+	 * @param level integer provided to get a random ord
+	 * @return a random word as a string.
+	 */
     @Override
     public String getWord(int level){
 		return levels[level][random.nextInt(levels[level].length)];

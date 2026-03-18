@@ -1,5 +1,8 @@
 package model.time;
 
+/**
+ * Class implementing ITimeManager for calculate and restart time.
+ */
 public class TimeManager implements ITimeManager{
 	private int timeLevel=22;
 	
